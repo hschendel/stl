@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -54,6 +55,27 @@ func TestReadFile_Ascii(t *testing.T) {
 		t.Error("Not as expected")
 		t.Log("Expected:\n", testSolid)
 		t.Log("Found:\n", solid)
+	}
+}
+
+func TestReadAll_AsciiWithoutName(t *testing.T) {
+	data, err := os.ReadFile(testFilenameSimpleASCII)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, header := range []string{"solid\n", "solid\r\n", "solid \n"} {
+		noName := strings.Replace(string(data), "solid Simple\n", header, 1)
+		solid, err := ReadAll(strings.NewReader(noName))
+		if err != nil {
+			t.Errorf("header %q: %s", header, err)
+			continue
+		}
+		if solid.Name != "" {
+			t.Errorf("header %q: expected empty name, got %q", header, solid.Name)
+		}
+		if len(solid.Triangles) != 4 {
+			t.Errorf("header %q: expected 4 triangles, got %d", header, len(solid.Triangles))
+		}
 	}
 }
 

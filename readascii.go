@@ -136,7 +136,11 @@ func (p *parser) parseASCIIHeaderLine(sw Writer) bool {
 		p.addError("unexpected end of file")
 		success = false
 	} else {
-		if !bytes.HasPrefix(p.currentLine, expectedASCIIHeaderPrefix) {
+		// the name is optional, so the line can also be just "solid"
+		if bytes.Equal(p.currentLine, []byte("solid")) {
+			sw.SetName("")
+			success = true
+		} else if !bytes.HasPrefix(p.currentLine, expectedASCIIHeaderPrefix) {
 			p.addError("ASCII header must start with \"solid \"")
 			success = false
 		} else {
