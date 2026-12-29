@@ -16,8 +16,10 @@ func writeSolidASCII(w io.Writer, solid *Solid) error {
 		// ensure there is always a name behind "solid" and "end solid"
 		name = defaultName
 	}
+	name = escapeName(name)
+
 	var writeErr error
-	_, writeErr = w.Write([]byte("solid " + escapeName(name)))
+	_, writeErr = w.Write([]byte("solid " + name))
 	if writeErr != nil {
 		return writeErr
 	}
