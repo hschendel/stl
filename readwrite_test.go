@@ -10,6 +10,7 @@ import (
 )
 
 const testFilenameSimpleASCII = "testdata/simple_ascii.stl"
+const testFilenameSimpleASCIINoName = "testdata/simple_ascii_no_name.stl"
 const testFilenameSimpleBinary = "testdata/simple_bin.stl"
 const testFilenameComplexASCII = "testdata/complex_ascii.stl"
 const testFilenameComplexBinary = "testdata/complex_bin.stl"
@@ -54,6 +55,17 @@ func TestReadFile_Ascii(t *testing.T) {
 		t.Error("Not as expected")
 		t.Log("Expected:\n", testSolid)
 		t.Log("Found:\n", solid)
+	}
+}
+
+func TestReadFile_AsciiWithoutName(t *testing.T) {
+	solid, err := ReadFile(testFilenameSimpleASCIINoName)
+	if err != nil {
+		t.Fatal(err)
+		return
+	}
+	if solid.Name != "" {
+		t.Errorf("Name expected to be empty but is %q", solid.Name)
 	}
 }
 
@@ -159,6 +171,32 @@ func TestWriteFile_Ascii(t *testing.T) {
 		}
 		t.Log(string(data))
 		t.Error("Was expected to look like " + testFilenameSimpleASCII)
+	}
+}
+
+func TestWriteFile_AsciiWithoutName(t *testing.T) {
+	tmpDirName, tmpErr := os.MkdirTemp(os.TempDir(), "stl_test")
+	if tmpErr != nil {
+		t.Fatal(tmpErr.Error())
+	}
+	defer mustRemoveAll(t, tmpDirName)
+
+	tmpFileName := tmpDirName + string(os.PathSeparator) + "test_out_ascii_without_name.stl"
+	testSolid := makeTestSolid()
+	testSolid.Name = ""
+	testSolid.IsAscii = true
+	err := testSolid.WriteFile(tmpFileName)
+	if err != nil {
+		t.Fatal(err.Error())
+	}
+
+	readTestSolid, err := ReadFile(tmpFileName)
+	if err != nil {
+		t.Fatal(err)
+		return
+	}
+	if readTestSolid.Name != defaultName {
+		t.Errorf("Name expected to be %q but is %q", defaultName, readTestSolid.Name)
 	}
 }
 
