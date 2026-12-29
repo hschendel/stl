@@ -17,7 +17,7 @@ var ErrIncompleteBinaryHeader = errors.New("incomplete STL binary header, 84 byt
 var ErrUnexpectedEOF = errors.New("unexpected end of file")
 
 // ReadFile reads the contents of a file into a new Solid object. The file
-// can be either in STL ASCII format, beginning with "solid ", or in
+// can be either in STL ASCII format, beginning with "solid", or in
 // STL binary format, beginning with an 84-byte header. Shorthand for os.Open and ReadAll
 func ReadFile(filename string) (solid *Solid, err error) {
 	var s Solid
@@ -29,7 +29,7 @@ func ReadFile(filename string) (solid *Solid, err error) {
 }
 
 // ReadAll reads the contents of a file into a new Solid object. The file
-// can be either in STL ASCII format, beginning with "solid ", or in
+// can be either in STL ASCII format, beginning with "solid", or in
 // STL binary format, beginning with an 84-byte header. Because of this,
 // the file pointer has to be at the beginning of the file.
 func ReadAll(r io.ReadSeeker) (solid *Solid, err error) {
@@ -41,6 +41,7 @@ func ReadAll(r io.ReadSeeker) (solid *Solid, err error) {
 	return
 }
 
+// CopyFile reads an STL file and writes its content into a stream Writer.
 func CopyFile(filename string, sw Writer) (err error) {
 	file, openErr := os.Open(filename)
 	if openErr != nil {
@@ -55,6 +56,7 @@ func CopyFile(filename string, sw Writer) (err error) {
 	return
 }
 
+// CopyAll reads an STL file from an io.ReadSeeker and writes its content into a stream Writer.
 func CopyAll(r io.ReadSeeker, sw Writer) (err error) {
 	isBinary, err := isBinaryFile(r)
 	if err != nil {

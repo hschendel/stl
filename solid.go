@@ -11,7 +11,8 @@ type Solid struct {
 	// only used in binary format
 	BinaryHeader []byte
 
-	// Name is the solid's name
+	// Name is the solid's name.
+	// When writing ASCII, an empty name will be replaced with "unnamed" in the output.
 	Name string
 
 	// Triangles represent the solid's shape.

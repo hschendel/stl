@@ -8,9 +8,16 @@ import (
 	"strings"
 )
 
+const defaultName = "unnamed"
+
 func writeSolidASCII(w io.Writer, solid *Solid) error {
+	name := solid.Name
+	if strings.TrimSpace(name) == "" {
+		// ensure there is always a name behind "solid" and "end solid"
+		name = defaultName
+	}
 	var writeErr error
-	_, writeErr = w.Write([]byte("solid " + escapeName(solid.Name)))
+	_, writeErr = w.Write([]byte("solid " + escapeName(name)))
 	if writeErr != nil {
 		return writeErr
 	}
@@ -20,7 +27,7 @@ func writeSolidASCII(w io.Writer, solid *Solid) error {
 			return writeErr
 		}
 	}
-	_, writeErr = w.Write([]byte("\nendsolid " + solid.Name + "\n"))
+	_, writeErr = w.Write([]byte("\nendsolid " + name + "\n"))
 	if writeErr != nil {
 		return writeErr
 	}

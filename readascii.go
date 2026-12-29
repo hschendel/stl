@@ -11,6 +11,7 @@ import (
 	"io"
 	"regexp"
 	"strconv"
+	"strings"
 )
 
 func readAllASCII(r io.Reader, sw Writer) (err error) {
@@ -128,7 +129,7 @@ func (p *parser) generateErrorText() {
 	p.ErrorText = buf.String()
 }
 
-var expectedASCIIHeaderPrefix = []byte("solid ")
+var expectedASCIIHeaderPrefix = []byte("solid")
 
 func (p *parser) parseASCIIHeaderLine(sw Writer) bool {
 	var success bool
@@ -136,15 +137,12 @@ func (p *parser) parseASCIIHeaderLine(sw Writer) bool {
 		p.addError("unexpected end of file")
 		success = false
 	} else {
-		// the name is optional, so the line can also be just "solid"
-		if bytes.Equal(p.currentLine, []byte("solid")) {
-			sw.SetName("")
-			success = true
-		} else if !bytes.HasPrefix(p.currentLine, expectedASCIIHeaderPrefix) {
-			p.addError("ASCII header must start with \"solid \"")
+		if !bytes.HasPrefix(p.currentLine, expectedASCIIHeaderPrefix) {
+			p.addError("ASCII header must start with \"solid\"")
 			success = false
 		} else {
-			name := extractASCIIString(p.currentLine[len(expectedASCIIHeaderPrefix):])
+			// the name is considered optional, so the line can also be just "solid"
+			name := strings.TrimPrefix(extractASCIIString(p.currentLine[len(expectedASCIIHeaderPrefix):]), " ")
 			sw.SetName(name)
 			success = true
 		}

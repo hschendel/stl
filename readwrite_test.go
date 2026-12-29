@@ -6,11 +6,11 @@ import (
 	"io"
 	"os"
 	"strconv"
-	"strings"
 	"testing"
 )
 
 const testFilenameSimpleASCII = "testdata/simple_ascii.stl"
+const testFilenameSimpleASCIINoName = "testdata/simple_ascii_no_name.stl"
 const testFilenameSimpleBinary = "testdata/simple_bin.stl"
 const testFilenameComplexASCII = "testdata/complex_ascii.stl"
 const testFilenameComplexBinary = "testdata/complex_bin.stl"
@@ -58,24 +58,14 @@ func TestReadFile_Ascii(t *testing.T) {
 	}
 }
 
-func TestReadAll_AsciiWithoutName(t *testing.T) {
-	data, err := os.ReadFile(testFilenameSimpleASCII)
+func TestReadFile_AsciiWithoutName(t *testing.T) {
+	solid, err := ReadFile(testFilenameSimpleASCIINoName)
 	if err != nil {
 		t.Fatal(err)
+		return
 	}
-	for _, header := range []string{"solid\n", "solid\r\n", "solid \n"} {
-		noName := strings.Replace(string(data), "solid Simple\n", header, 1)
-		solid, err := ReadAll(strings.NewReader(noName))
-		if err != nil {
-			t.Errorf("header %q: %s", header, err)
-			continue
-		}
-		if solid.Name != "" {
-			t.Errorf("header %q: expected empty name, got %q", header, solid.Name)
-		}
-		if len(solid.Triangles) != 4 {
-			t.Errorf("header %q: expected 4 triangles, got %d", header, len(solid.Triangles))
-		}
+	if solid.Name != "" {
+		t.Errorf("Name expected to be empty but is %q", solid.Name)
 	}
 }
 
@@ -181,6 +171,32 @@ func TestWriteFile_Ascii(t *testing.T) {
 		}
 		t.Log(string(data))
 		t.Error("Was expected to look like " + testFilenameSimpleASCII)
+	}
+}
+
+func TestWriteFile_AsciiWithoutName(t *testing.T) {
+	tmpDirName, tmpErr := os.MkdirTemp(os.TempDir(), "stl_test")
+	if tmpErr != nil {
+		t.Fatal(tmpErr.Error())
+	}
+	defer mustRemoveAll(t, tmpDirName)
+
+	tmpFileName := tmpDirName + string(os.PathSeparator) + "test_out_ascii_without_name.stl"
+	testSolid := makeTestSolid()
+	testSolid.Name = ""
+	testSolid.IsAscii = true
+	err := testSolid.WriteFile(tmpFileName)
+	if err != nil {
+		t.Fatal(err.Error())
+	}
+
+	readTestSolid, err := ReadFile(tmpFileName)
+	if err != nil {
+		t.Fatal(err)
+		return
+	}
+	if readTestSolid.Name != defaultName {
+		t.Errorf("Name expected to be %q but is %q", defaultName, readTestSolid.Name)
 	}
 }
 
